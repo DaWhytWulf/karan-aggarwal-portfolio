@@ -4,7 +4,9 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 import {useReveals} from '../hooks/useReveals';
 import {clamp, lerp, range, smoothstep} from '../lib/math';
 import {onFrame} from '../lib/scroll';
+import {asset} from '../lib/asset';
 import {Eyebrow, Split} from './fx';
+import {TiltCard} from './ui/tilt-card';
 
 /**
  * The career as a deck of cards. The section pins; each chapter slides in from
@@ -101,19 +103,39 @@ export function Process() {
                 ref={(el) => {
                   if (el) cardRefs.current[i] = el;
                 }}
-                className={`${reduced ? '' : '[grid-area:1/1] will-change-[transform,opacity] [transform-origin:50%_0%]'} flex flex-col gap-8 rounded-[24px] bg-ink-2 p-6 ring-1 ring-white/12 md:gap-12 md:p-8`}
+                className={reduced ? '' : '[grid-area:1/1] will-change-[transform,opacity] [transform-origin:50%_0%]'}
                 style={reduced ? undefined : {opacity: 0}}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="text-[0.8125rem] tabular-nums text-accent">
-                    0{i + 1} / 0{n}
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="head max-w-[18ch] text-[clamp(1.5rem,2.8vw,2.5rem)] text-paper">{s.title}</h3>
-                  <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-text/70 md:mt-4 md:text-body">{s.body}</p>
-                </div>
+                <TiltCard className="flex flex-col gap-6 overflow-hidden rounded-[24px] bg-ink-2 p-6 ring-1 ring-white/12 hover:ring-white/25 md:gap-9 md:p-9">
+                  <img
+                    src={asset(`cards/${s.img}.webp`)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={{objectPosition: s.pos}}
+                    className="pointer-events-none absolute inset-0 -z-0 h-full w-full object-cover opacity-55 transition-opacity duration-500 [mask-image:linear-gradient(to_bottom,black_0%,transparent_60%)] group-hover/tilt:opacity-75 md:[mask-image:linear-gradient(to_left,black_0%,transparent_72%)]"
+                  />
+                  <div className="relative flex gap-1.5" role="img" aria-label={`Chapter ${i + 1} of ${n}`}>
+                    {process.steps.map((_, j) => (
+                      <span key={j} className={`h-[3px] flex-1 rounded-full ${j === i ? 'bg-accent' : j < i ? 'bg-paper/45' : 'bg-white/12'}`} />
+                    ))}
+                  </div>
+                  <div className="relative flex items-center justify-between gap-4 text-[0.8125rem]">
+                    <span className="rounded-full bg-white/[0.06] px-3 py-1 text-paper ring-1 ring-white/10">{s.place}</span>
+                    <span className="tabular-nums text-accent">{s.when}</span>
+                  </div>
+                  <div className="relative">
+                    <h3 className="head max-w-[16ch] text-[clamp(1.75rem,3.4vw,3.25rem)] leading-[1.02] text-paper">{s.title}</h3>
+                    <p className="mt-4 max-w-[46ch] text-[0.9375rem] leading-relaxed text-text/70 md:mt-5 md:text-body">{s.body}</p>
+                  </div>
+                  <ul className="relative flex flex-wrap gap-1.5 border-t border-white/10 pt-5">
+                    {s.tags.map((t) => (
+                      <li key={t} className="rounded-md bg-white/[0.04] px-2.5 py-1 text-[0.75rem] text-text/75 ring-1 ring-white/8">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </TiltCard>
               </li>
             ))}
           </ol>

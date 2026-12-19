@@ -7,7 +7,7 @@ import {ContainerScroll} from './ContainerScroll';
 import {Count, Eyebrow, Split} from './fx';
 
 const statement =
-  'I founded Weardo from zero, ran it end to end for twelve years and took it to a successful exit. Today I lead brand, creative and performance marketing for a spirits and beer portfolio.';
+  'Most brands need two people: one who knows what to say, and one who can make it look and sound right. I try to be both, so an idea can travel from a rough note to a finished film, label or website without losing anything on the way.';
 
 const stats = [
   {to: 14, suffix: '+', label: 'years in brand and marketing'},

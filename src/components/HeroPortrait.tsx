@@ -1,21 +1,25 @@
 import {useEffect, useRef, useState} from 'react';
 import {portrait} from '../content';
+import {loopFigure} from '../figures/loop';
+import type {Figure} from '../figures/types';
 import {useReducedMotion} from '../hooks/useReducedMotion';
 import {asset} from '../lib/asset';
 
 /**
- * Second hero: the portrait rebuilt from ~100k light points in raw WebGL2, in front of a giant serif
- * surname. The head turns toward the cursor (points shift by depth), the cursor relights the relief and
- * pushes a small gap, a click rips a hole that heals with a wobble and sends a ripple through him.
- * The source is a flat photo; depth is a baked bulge map (public/portrait/depth.png).
+ * Second hero: ~100k light points (raw WebGL2) gather into the shape of a 3D sticker portrait, then the dots
+ * fade and the sticker itself takes over: a 192-frame look-around loop (public/sticker/look) played by the cursor, see
+ * figures/loop.ts. A click makes him glance down. Without a pointer he looks around on his own. Depth for the dots is a blurred
+ * copy of the sticker's alpha.
  */
+
+const ASPECT = 1100 / 1080;
 
 const VERT = `#version 300 es
 in vec4 aData;   // u, v, depth, lum
 in float aRnd;
 uniform vec2 uRes;
 uniform vec4 uRect;     // x, y, w, h in css px
-uniform float uDpr, uTime, uAssemble, uHole, uRelR;
+uniform float uDpr, uTime, uAssemble, uHole, uRelR, uFade;
 uniform vec2 uMouse, uLook, uRip;
 uniform float uRipAge;
 out float vA;
@@ -44,7 +48,7 @@ void main(){
     pos += rv / rd * w;
   }
   float boost = smoothstep(uRelR, 0.0, d);
-  vA = (0.28 + 0.72 * lum) * (1.0 + boost * 0.9) * smoothstep(0.0, 0.4, p);
+  vA = (0.28 + 0.72 * lum) * (1.0 + boost * 0.9) * smoothstep(0.0, 0.4, p) * uFade;
   gl_PointSize = (1.0 + lum * 1.1 + boost * 1.3) * uDpr;
   gl_Position = vec4(pos.x / uRes.x * 2.0 - 1.0, 1.0 - pos.y / uRes.y * 2.0, 0.0, 1.0);
 }`;
@@ -90,9 +94,11 @@ function useClock() {
 }
 
 export function HeroPortrait() {
+  const [figure] = useState<Figure>(loopFigure);
   const sectionRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stickerRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   const [fallback, setFallback] = useState(false);
   const time = useClock();
@@ -101,6 +107,7 @@ export function HeroPortrait() {
     const section = sectionRef.current!;
     const root = rootRef.current!;
     const canvas = canvasRef.current!;
+    const sticker = stickerRef.current!;
     let dead = false;
     let raf = 0;
     let visible = false;
@@ -119,14 +126,13 @@ export function HeroPortrait() {
         gl.compileShader(s);
         return s;
       };
-      return Promise.all([load(asset('portrait/portrait.webp')), load(asset('portrait/depth.png'))])
+      return Promise.all([load(asset('sticker/dots.webp')), load(asset('sticker/depth.png')), figure.load()])
       .then(([pim, dim]) => {
         if (dead) return;
         const pd = pixels(pim);
         const dd = pixels(dim);
         const w = pd.width;
         const h = pd.height;
-        const ASPECT = w / h;
 
         // Stipple the portrait: brighter texels are likelier to become a point.
         const pts: number[] = [];
@@ -138,7 +144,7 @@ export function HeroPortrait() {
             const al = pd.data[i + 3];
             if (al < 40) continue;
             const lum = Math.pow((0.2126 * pd.data[i] + 0.7152 * pd.data[i + 1] + 0.0722 * pd.data[i + 2]) / 255, 0.85);
-            const prob = (0.03 + 0.7 * Math.pow(lum, 1.5)) * (al / 255);
+            const prob = (0.04 + 0.62 * Math.pow(lum, 1.4)) * (al / 255);
             if (rand() > prob) continue;
             pts.push((x + rand()) / w, (y + rand()) / h, dd.data[i] / 255, lum, rand() * 1000);
           }
@@ -168,12 +174,26 @@ export function HeroPortrait() {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         const U = (k: string) => gl.getUniformLocation(prog, k);
-        const u = {res: U('uRes'), rect: U('uRect'), dpr: U('uDpr'), time: U('uTime'), asm: U('uAssemble'), hole: U('uHole'), relR: U('uRelR'), mouse: U('uMouse'), look: U('uLook'), rip: U('uRip'), ripAge: U('uRipAge')};
+        const u = {res: U('uRes'), rect: U('uRect'), dpr: U('uDpr'), time: U('uTime'), asm: U('uAssemble'), fade: U('uFade'), hole: U('uHole'), relR: U('uRelR'), mouse: U('uMouse'), look: U('uLook'), rip: U('uRip'), ripAge: U('uRipAge')};
 
         let W = 1;
         let H = 1;
         let dpr = 1;
         let rect = [0, 0, 1, 1];
+        const sctx = sticker.getContext('2d')!;
+        const place = () => {
+          const st = sticker.style;
+          st.left = `${rect[0]}px`;
+          st.top = `${rect[1]}px`;
+          st.width = `${rect[2]}px`;
+          st.height = `${rect[3]}px`;
+          const bw = Math.round(rect[2] * dpr);
+          const bh = Math.round(rect[3] * dpr);
+          if (sticker.width !== bw || sticker.height !== bh) {
+            sticker.width = bw;
+            sticker.height = bh;
+          }
+        };
         const size = () => {
           dpr = Math.min(window.devicePixelRatio || 1, 2);
           W = root.clientWidth;
@@ -186,22 +206,24 @@ export function HeroPortrait() {
           const wide = W / H >= 1.25;
           root.dataset.wide = String(wide);
           if (wide) {
-            const ph = Math.min(H * 0.92, (W * 0.5) / ASPECT);
+            const ph = Math.min(H * 0.74, (W * 0.5) / ASPECT);
             const pw = ph * ASPECT;
             const x = W - pw - W * 0.05;
-            rect = [x, H - ph, pw, ph];
+            rect = [x, H - ph - H * 0.1, pw, ph]; // top stays below the nav bar on any screen
             const room = x - W * 0.06 - W * 0.025;
             root.style.setProperty('--name-fs', `${Math.max(40, Math.min(room / 6.4, 272))}px`);
+            place();
             return;
           }
           root.style.removeProperty('--name-fs');
-          let ph = H * 0.8;
+          let ph = H * 0.72;
           let pw = ph * ASPECT;
           if (pw > W * 1.02) {
             pw = W * 1.02;
             ph = pw / ASPECT;
           }
-          rect = [(W - pw) / 2, H - ph, pw, ph];
+          rect = [(W - pw) / 2, Math.min(H - ph - 56, (H * 0.22 + H - 56 - ph) / 2), pw, ph];
+          place();
         };
         size();
         const ro = new ResizeObserver(() => {
@@ -212,11 +234,31 @@ export function HeroPortrait() {
 
         // interaction state
         const mouse = {x: -9999, y: -9999, hover: false};
-        const look = {x: 0, y: 0, tx: 0, ty: 0};
+        const look = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0};
         let holeR = 0;
         let holeV = 0;
         const rip = {x: 0, y: 0, t0: -10};
         let last = 0;
+        let s = reduced ? 1 : 0; // 0: dots only, 1: sticker only
+        let lastMove = -1e9;
+        let backT0 = -10;
+        let glClear = false;
+
+        const drawSticker = (t: number) => {
+          const bw = sticker.width;
+          const bh = sticker.height;
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.clearRect(0, 0, bw, bh);
+          if (s < 0.003) return;
+          const bt = t - backT0;
+          const back = bt < 1.8 ? Math.min(1, Math.sin((Math.PI * bt) / 1.8) * 1.6) : 0;
+          const k = 0.94 + 0.06 * s;
+          sctx.translate(bw / 2, bh);
+          sctx.scale(k, k);
+          sctx.translate(-bw / 2, -bh);
+          figure.draw(sctx, bw, bh, {s, yaw: look.x, pitch: Math.max(-1, Math.min(1, -look.y)), back, t});
+          sctx.globalAlpha = 1;
+        };
 
         const draw = (now: number) => {
           const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
@@ -228,16 +270,32 @@ export function HeroPortrait() {
           const aIn = Math.min(1, Math.max(0, (q + 1) / 0.95)); // forms while the section slides up, whole as it fills the screen
           const aOut = Math.min(1, Math.max(0, (pin + 1.0 - q) / 0.55)); // holds until the next section is about half in frame, then blows apart as this one leaves
           const asm = reduced ? 1 : Math.min(aIn, aOut);
+          const goal = asm > 0.97 ? 1 : 0;
+          s = reduced ? 1 : Math.abs(goal - s) < 0.003 ? goal : s + (goal - s) * Math.min(1, dt * (goal ? 3.2 : 8));
+          if (!reduced && !mouse.hover && now - lastMove > 2200) {
+            look.tx = Math.sin((now / 1000) * 0.55) * 0.6;
+            look.ty = Math.sin((now / 1000) * 0.37) * 0.3;
+          }
           // spring for the hole: gentle push while hovering, big rip on click, wobble on release
           const target = mouse.hover ? 30 : 0;
           holeV += (target - holeR) * 90 * dt;
           holeV *= Math.pow(0.012, dt);
           holeR = Math.max(0, holeR + holeV * dt);
-          look.x += (look.tx - look.x) * Math.min(1, dt * 5);
-          look.y += (look.ty - look.y) * Math.min(1, dt * 5);
+          // damped spring instead of a flat ease: the head accelerates, settles with a hint of overshoot, and keeps momentum
+          const k = 150;
+          const c = 15;
+          look.vx += ((look.tx - look.x) * k - look.vx * c) * dt;
+          look.vy += ((look.ty - look.y) * k - look.vy * c) * dt;
+          look.x += look.vx * dt;
+          look.y += look.vy * dt;
 
+          drawSticker(now / 1000);
+          if (s >= 1 && glClear) return; // dots fully gone: leave the cleared canvas alone
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
+          glClear = s >= 1;
+          if (glClear) return;
+          gl.uniform1f(u.fade, 1 - s);
           gl.uniform2f(u.res, W, H);
           gl.uniform4f(u.rect, rect[0], rect[1], rect[2], rect[3]);
           gl.uniform1f(u.dpr, dpr);
@@ -267,6 +325,7 @@ export function HeroPortrait() {
           mouse.x = x;
           mouse.y = y;
           mouse.hover = true;
+          lastMove = performance.now();
           const cx = rect[0] + rect[2] / 2;
           const cy = rect[1] + rect[3] * 0.32;
           look.tx = Math.max(-1, Math.min(1, (x - cx) / (W * 0.4)));
@@ -280,6 +339,7 @@ export function HeroPortrait() {
         const onDown = (e: PointerEvent) => {
           onMove(e);
           holeV += 1100;
+          backT0 = performance.now() / 1000;
           rip.x = mouse.x;
           rip.y = mouse.y;
           rip.t0 = performance.now() / 1000;
@@ -341,9 +401,12 @@ export function HeroPortrait() {
       </div>
 
       {fallback ? (
-        <img src={asset('portrait/portrait.webp')} alt="" className="absolute bottom-0 left-1/2 h-[80%] max-w-none -translate-x-1/2 grayscale" />
+        <img src={asset('sticker/front.webp')} alt="" className="absolute bottom-14 left-1/2 h-[72%] max-w-none -translate-x-1/2" />
       ) : (
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+        <>
+          <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+          <canvas ref={stickerRef} aria-hidden="true" className="pointer-events-none absolute drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]" />
+        </>
       )}
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink via-ink/80 to-transparent" />

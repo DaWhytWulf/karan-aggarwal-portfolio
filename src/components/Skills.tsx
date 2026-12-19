@@ -128,7 +128,10 @@ export function Skills() {
               title={s.title}
               description={s.body}
               index={String(i + 1).padStart(2, "0")}
-              header={<div className="viz mx-auto h-full max-h-[8.5rem] w-full max-w-[17rem] md:max-h-none">{visuals[i]}</div>}
+              tags={'tags' in s ? s.tags : undefined}
+              img={s.img}
+              pos={s.pos}
+              header={<div className="viz mx-auto h-full max-h-[8.5rem] w-full max-w-[17rem] md:max-h-[11rem]">{visuals[i]}</div>}
               className={layout[i].span}
               reveal={layout[i].reveal}
               delay={(i % 4) * 80}
