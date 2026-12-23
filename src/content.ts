@@ -340,5 +340,5 @@ export const portrait = {
   first: 'Karan',
   last: 'Aggarwal',
   role: 'Brand & marketing consultant',
-  hint: 'Move your cursor.',
+  hint: 'Move your cursor. Click.',
 };
