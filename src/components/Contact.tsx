@@ -23,14 +23,14 @@ function useMagnet<T extends HTMLElement>() {
 const PILL = 'inline-flex items-center rounded-full px-7 py-4 text-[0.9375rem] transition-[transform,background-color,color] duration-300 ease-out';
 
 /** A button that leans toward the cursor. */
-function Magnet({href, children, primary, external}: {href: string; children: string; primary?: boolean; external?: boolean}) {
+function Magnet({href, children, external}: {href: string; children: string; external?: boolean}) {
   const magnet = useMagnet<HTMLAnchorElement>();
   return (
     <a
       {...magnet}
       href={href}
       {...(external ? {target: '_blank', rel: 'noreferrer'} : {})}
-      className={`${PILL} ${primary ? 'bg-paper text-ink hover:bg-accent' : 'text-paper ring-1 ring-white/25 hover:bg-white/10'}`}
+      className={`${PILL} text-paper ring-1 ring-white/25 hover:bg-white/10`}
     >
       {children}
     </a>
@@ -102,9 +102,6 @@ export function Contact() {
         </a>
 
         <div className="mt-12 flex flex-wrap gap-3" data-reveal="rise" style={{['--d' as string]: '350ms'}}>
-          <Magnet href={`mailto:${brand.email}`} primary>
-            Write to me
-          </Magnet>
           <CopyEmail email={brand.email} />
           <Magnet href={brand.linkedin} external>
             LinkedIn
