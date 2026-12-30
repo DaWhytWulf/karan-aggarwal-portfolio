@@ -78,7 +78,7 @@ export function Footer() {
           </a>
         </span>
       </div>
-      <div ref={big} aria-hidden="true" className="head mt-10 text-center leading-[0.8] whitespace-nowrap text-paper/90 select-none will-change-transform" style={{fontSize: 'clamp(1.5rem, 9.4vw, 15rem)', letterSpacing: '-0.06em'}}>
+      <div ref={big} aria-hidden="true" className="head mt-10 pb-[1.6vw] text-center leading-[0.95] whitespace-nowrap text-paper select-none will-change-transform" style={{fontSize: 'clamp(1.5rem, 8.6vw, 14rem)', letterSpacing: '-0.015em'}}>
         Karan Aggarwal
       </div>
     </footer>
