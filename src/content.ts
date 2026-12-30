@@ -215,7 +215,7 @@ export const freelance = {
       body: 'Rebuilt the corporate website for the World of Brands spirits and beer house: its story, code, leadership, brand portfolio, events, achievements and newsroom, behind an age gate.',
       wide: true,
       shots: [{src: 'work/wob/site.webp', alt: 'The World of Brands website hero, Empower. Envision.', ratio: '16/10'}],
-      link: {label: 'Open the website', href: 'https://dawhytwulf.github.io/wob-website-copy/'},
+      link: {label: 'Open the website', href: 'https://wobstory.com/'},
     },
     {
       client: 'Channels and creators',
