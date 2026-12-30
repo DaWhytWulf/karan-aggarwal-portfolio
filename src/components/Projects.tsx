@@ -82,7 +82,7 @@ export function Projects() {
           {/* Cards slide behind the heading: this shade keeps it readable. */}
           <div ref={shadeRef} aria-hidden="true" style={{opacity: 0}} className="pointer-events-none absolute -inset-y-[60vh] left-0 -z-10 w-[calc(100%+7vw)] [background:linear-gradient(90deg,var(--color-ink)_55%,rgb(7_11_20/0.85)_78%,transparent)] max-md:hidden" />
           <Eyebrow text={work.eyebrow} />
-          <h2 id="projects-title" className="head mt-6 text-display text-paper">
+          <h2 id="projects-title" className="head mt-6 text-display text-paper md:text-[length:clamp(2rem,calc((26vw_-_2.5rem)/5.4),4.5rem)]">
             <Split text={work.heading} />
           </h2>
           <p className="mt-5 max-w-[26rem] text-body text-text/70 max-md:hidden">{work.body}</p>
@@ -111,7 +111,7 @@ export function Projects() {
               }}
               className="w-[70vw] shrink-0 origin-bottom sm:w-[44vw] md:w-[clamp(16rem,24vw,23rem)]"
             >
-              <figure className="group relative aspect-[3/4] overflow-hidden rounded-[20px] bg-ink-2 outline-none focus-visible:ring-2 focus-visible:ring-paper" tabIndex={0}>
+              <figure className="group relative aspect-[3/4] overflow-hidden rounded-[20px] bg-ink-2 outline-none transition-shadow duration-500 hover:shadow-[0_0_0_1px_rgb(242_178_107/0.3),0_28px_60px_-30px_rgb(242_178_107/0.4)] focus-visible:ring-2 focus-visible:ring-paper" tabIndex={0}>
                 <img
                   ref={(el) => {
                     if (el) imgRefs.current[i] = el;
@@ -120,8 +120,10 @@ export function Projects() {
                   alt={`${item.title}: ${item.body}`}
                   loading="lazy"
                   decoding="async"
-                  className="size-full object-cover will-change-transform"
+                  className="size-full object-cover saturate-[0.9] will-change-transform"
                 />
+                {/* One dusk grade over every photo so mixed sources read as a set; hover lifts it. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-dusk/45 mix-blend-soft-light transition-opacity duration-500 group-hover:opacity-0 group-focus-visible:opacity-0" />
                 <span className="absolute top-3 left-3 rounded-full bg-ink/70 px-3 py-1.5 text-[0.75rem] text-paper backdrop-blur">{item.tag}</span>
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-black/90 via-black/55 to-transparent transition-opacity duration-500 group-hover:from-black/95 group-focus-visible:from-black/95" />
                 <figcaption className="absolute inset-x-0 bottom-0 p-5">

@@ -19,14 +19,13 @@ html.lenis body {
    Type system
    Display: Archivo, stretched wide and set heavy.
    Text:    Inter.
-   Serif:   Instrument Serif italic, for the one word doing the work.
+   Name:    Bodoni Moda, for the portrait name only.
    Mono:    JetBrains Mono for readouts and labels.
    Ground:  ink, a cool near-black. One accent hue, used on small working parts.
    ------------------------------------------------------------------ */
 @theme {
   --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 
   --color-ink: #070b14;
@@ -35,6 +34,9 @@ html.lenis body {
   --color-text: #d6dae3;
   --color-mute: #8b94a7;
   --color-accent: #ff5b2e;
+  /* Window light and dusk, both taken from the skyline: amber for glows, rose for section washes. */
+  --color-amber: #f2b26b;
+  --color-dusk: #7a3b4e;
 
   --text-hero: clamp(2.75rem, 7.2vw, 8rem);
   --text-hero--line-height: 0.92;
@@ -71,6 +73,19 @@ html.lenis body {
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
+  /* Each section after the hero picks up a faint dusk wash at its top edge, so the page reads as one night scene. */
+  main > section[id]:not(#top):not(#me) {
+    isolation: isolate;
+  }
+  main > section[id]:not(#top):not(#me)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 22rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(122 59 78 / 0.2), rgb(122 59 78 / 0.07) 45%, transparent);
+  }
   /* Reveal offsets (left/right) start off-screen; clip them so phones never widen the layout. */
   main > section {
     overflow-x: clip;
@@ -98,14 +113,6 @@ html.lenis body {
     font-weight: 800;
   }
 
-  /* The one serif word inside a sans headline. */
-  .serif-word {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-stretch: 100%;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-  }
 
   /* Reveals are hidden only once JS has run, so the page reads without it. */
   .js [data-reveal] {
@@ -259,8 +266,8 @@ html.lenis body {
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --accent: #ff5b2e;
+  --accent-foreground: #070b14;
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -294,8 +301,8 @@ html.lenis body {
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent: #ff5b2e;
+  --accent-foreground: #070b14;
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -337,7 +344,7 @@ html.lenis body {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(0);
-  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.2s;
 }
 .js [data-reveal] .viz-fade {
   opacity: 0;
@@ -407,19 +414,13 @@ a.hero-in {
     filter: none;
   }
 }
-.hero-sheen {
-  background: linear-gradient(100deg, var(--color-accent) 40%, #ffd9c9 50%, var(--color-accent) 60%) 200% 0 / 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation:
-    hero-rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) forwards,
-    hero-sweep 3.2s ease-in-out 1.8s 2 forwards;
+/* The scroll cue: a slow, eased nudge instead of a bounce. */
+.scroll-nudge {
+  animation: scroll-nudge 2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-@keyframes hero-sweep {
-  to {
-    background-position: -100% 0;
-  }
+@keyframes scroll-nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 4px, 0); }
 }
 .hero-dot {
   animation: hero-pulse 2.4s ease-out infinite;
@@ -429,7 +430,8 @@ a.hero-in {
   100% { box-shadow: 0 0 0 12px rgb(255 91 46 / 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-in, .hero-sheen { animation: none; opacity: 1; transform: none; filter: none; }
+  .hero-in { animation: none; opacity: 1; transform: none; filter: none; }
+  .scroll-nudge { animation: none; }
   .hero-dot { animation: none; }
 }
 

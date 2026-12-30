@@ -203,7 +203,7 @@ export function HeroSkyline() {
           <h1 id="hero-title" className="head text-[clamp(2.5rem,6.4vw,6.25rem)] leading-[0.95] text-paper [text-shadow:0_2px_30px_rgb(0_0_0/0.6)]">
             <span className="hero-line"><span className="hero-in [--d:0.25s]">{hero.lineA}</span></span>
             <span className="hero-line"><span className="hero-in [--d:0.4s]">{hero.lineB}</span></span>
-            <span className="hero-line"><span className="hero-in hero-sheen text-accent [--d:0.55s]">{hero.word}</span></span>
+            <span className="hero-line"><span className="hero-in text-accent [--d:0.55s]">{hero.word}</span></span>
           </h1>
           <p className="hero-in mt-6 max-w-[34rem] text-[clamp(1rem,1.25vw,1.1875rem)] leading-relaxed text-paper/90 [--d:0.95s] max-md:mx-auto">{hero.sub}</p>
           <a href="#projects" className="hero-in pointer-events-auto mt-8 inline-flex items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-[0.9375rem] font-medium text-ink transition-colors hover:bg-accent [--d:1.15s]">
@@ -245,7 +245,7 @@ export function HeroSkyline() {
         <div ref={fadeRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink" style={{opacity: 0}} />
 
         <p ref={hintRef} className="pointer-events-none absolute right-4 bottom-4 flex items-center gap-2 font-mono text-label text-paper/70 uppercase sm:right-6 md:right-[6vw] md:bottom-8">
-          Scroll <span aria-hidden="true" className="inline-block animate-bounce motion-reduce:animate-none">↓</span>
+          Scroll <span aria-hidden="true" className="inline-block scroll-nudge">↓</span>
         </p>
       </div>
     </section>

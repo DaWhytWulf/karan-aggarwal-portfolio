@@ -106,7 +106,7 @@ export function Process() {
                 className={reduced ? '' : '[grid-area:1/1] will-change-[transform,opacity] [transform-origin:50%_0%]'}
                 style={reduced ? undefined : {opacity: 0}}
               >
-                <TiltCard className="flex flex-col gap-6 overflow-hidden rounded-[24px] bg-ink-2 p-6 ring-1 ring-white/12 hover:ring-white/25 md:gap-9 md:p-9">
+                <TiltCard className="flex flex-col gap-6 overflow-hidden rounded-[24px] bg-ink-2 p-6 ring-1 ring-white/12 transition-shadow duration-500 hover:shadow-[0_30px_70px_-34px_rgb(242_178_107/0.32)] hover:ring-amber/35 md:gap-9 md:p-9">
                   <img
                     src={asset(`cards/${s.img}.webp`)}
                     alt=""

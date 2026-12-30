@@ -25,13 +25,13 @@ export const hero = {
   lineA: 'I build brands',
   lineB: 'that go the',
   word: 'distance.',
-  sub: 'Fourteen years ago I was packing T-shirt orders myself. Today I help brands work out what they stand for, then make it impossible to miss.',
+  sub: 'Fourteen years ago I started a T-shirt business. Today I help brands work out what they stand for, then make it impossible to miss.',
   tags: ['14+ years', 'D2C founder, brand exit', 'Brand, creative, performance'],
   cta: 'See my work',
   beats: [
-    {year: '2012', text: 'Weardo begins: apparel for people and for companies, and every job in the business is mine.'},
-    {year: '2024', text: 'A big name says yes. Weardo\'s brand rights move to Aditya Birla Fashion & Retail.'},
-    {year: '2026', text: 'A new chapter with a spirits and beer house, shaping how four brands look, sound and sell.'},
+    {year: '2012', text: 'Weardo begins: apparel for people and for companies, with every part of the business led by me.'},
+    {year: '2024', text: 'A big name says yes. Weardo\'s brand usage rights move to one of India\'s largest retail conglomerates.'},
+    {year: '2026', text: 'A new chapter in spirits and beer, shaping how brands look, sound and sell.'},
   ],
 };
 
@@ -262,7 +262,7 @@ export const freelance = {
       kinds: ['web'],
       tag: 'D2C business',
       role: 'Founder, 2012 to 2024',
-      body: 'Apparel for people and for companies, built from a one-person start. Corporate merchandising for HCL, Archies, Hallmark, IndoBevs and Medusa, a WordPress and WooCommerce storefront, ten marketplaces, and the sale of the brand rights to Aditya Birla Fashion & Retail in 2024.',
+      body: 'Apparel for people and for companies, built from the ground up. Corporate merchandising for HCL, Archies, Hallmark, IndoBevs and Medusa, a WordPress and WooCommerce storefront, ten marketplaces, and the sale of the brand usage rights to Aditya Birla Fashion & Retail in 2024.',
       shots: [],
     },
     {
@@ -281,12 +281,12 @@ export const process = {
   eyebrow: 'Journey',
   heading: 'From founder to brand consultant.',
   steps: [
-    {place: 'Weardo', when: '2012', tags: ['Sourcing', 'Manufacturing', 'Delivery'], img: 'tshirt', pos: '35% 50%', title: 'It starts with a T-shirt', body: 'Weardo began as an apparel business with no team to hand work to. So I learned every part of it myself, from sourcing and manufacturing to the parcel landing at someone\'s door.'},
+    {place: 'Weardo', when: '2012', tags: ['Sourcing', 'Manufacturing', 'Delivery'], img: 'tshirt', pos: '35% 50%', title: 'It starts with a T-shirt', body: 'Weardo began as an apparel business, and I led every part of it, from sourcing and manufacturing to the parcel landing at someone\'s door.'},
     {place: 'Weardo', when: 'Growth', tags: ['HCL', 'Archies', 'Hallmark', 'Amazon', 'Flipkart', 'Myntra'], img: 'marketplace', pos: '55% 40%', title: 'Then the companies called', body: 'Corporate buyers like HCL, Archies and Hallmark came on board, and the storefront spread across Amazon, Flipkart, Myntra, Ajio and JioMart. Ten marketplaces, ten sets of rules, one very busy desk.'},
-    {place: 'Weardo', when: '2024', tags: ['Aditya Birla Fashion & Retail'], img: 'handover', pos: '60% 50%', title: 'The handover', body: 'After a decade of building it, I negotiated the sale of Weardo\'s brand rights to Aditya Birla Fashion & Retail. A brand that began with nothing was now worth buying.'},
-    {place: 'Spirit Pixels', when: 'After 2024', tags: ['Bain & Company', 'HCL', 'Archies', 'Cult.fit', 'Hyfit Gyms'], img: 'designer', pos: '40% 40%', title: 'Back to making things', body: 'With Weardo handed over, I went back to the craft. At Spirit Pixels I lead design and performance creative for Bain & Company, HCL, Archies, Cult.fit and Hyfit Gyms.'},
+    {place: 'Weardo', when: '2024', tags: ['Aditya Birla Fashion & Retail'], img: 'handover', pos: '60% 50%', title: 'The handover', body: 'After a decade of building it, I negotiated the sale of Weardo\'s brand usage rights to Aditya Birla Fashion & Retail. A brand that began with nothing was now worth buying.'},
+    {place: 'Spirit Pixels', when: 'After 2024', tags: ['Razorpay', 'Hopr by Rapido', 'Noice', 'Times Now', 'Cult.fit'], img: 'designer', pos: '40% 40%', title: 'Back to making things', body: 'With Weardo handed over, I went back to the craft. At Spirit Pixels I lead design and performance creative for Razorpay, Hopr by Rapido, Noice, Times Now and Cult.fit.'},
     {place: 'World of Brands', when: '2026', tags: ['Great Indian Gin', 'JINWOO Soju', 'YORU', 'Disco Panda'], img: 'spirits', pos: '50% 72%', title: 'A house of spirits', body: 'At World of Brands I look after Great Indian Gin, JINWOO Soju, YORU and Disco Panda: labels that must satisfy each state\'s excise rules, creator scripts, trade brochures and everything between.'},
-    {place: 'Freelance', when: 'Ongoing', tags: ['Video', 'Design', 'Web'], img: 'studio', pos: '60% 50%', title: 'And always, the craft', body: 'In parallel I edit videos, design and build sites for D2C labels and creators, from the Cult.fit Unbound Championship to 4Play Videos and Learn French With Anks.'},
+    {place: 'Freelance', when: 'Ongoing', tags: ['Video', 'Design', 'Web'], img: 'studio', pos: '60% 50%', title: 'And always, the craft', body: 'In parallel I edit videos, design and build sites for D2C labels and creators, from the Cult.fit Unbound Championship to 4Play Videos and Bard Of Millenia.'},
   ],
 };
 
@@ -340,5 +340,5 @@ export const portrait = {
   first: 'Karan',
   last: 'Aggarwal',
   role: 'Brand & marketing consultant',
-  hint: 'Move your cursor. Click.',
+  hint: 'Move your cursor.',
 };

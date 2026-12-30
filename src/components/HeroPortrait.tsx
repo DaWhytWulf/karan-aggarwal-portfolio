@@ -6,9 +6,9 @@ import {useReducedMotion} from '../hooks/useReducedMotion';
 import {asset} from '../lib/asset';
 
 /**
- * Second hero: ~100k light points (raw WebGL2) gather into the shape of the sticker portrait, then the dots fade and the
- * sticker itself takes over: a still drawing whose eyes follow the cursor (figures/eyes.ts). Without a pointer the eyes glance
- * about on their own. Depth for the dots is a blurred copy of the sticker's alpha.
+ * Second hero: ~100k light points (raw WebGL2) gather into the shape of the sticker portrait as the page scrolls, then the dots
+ * fade and the sticker itself takes over: a still drawing whose eyes follow the cursor (figures/eyes.ts). Without a pointer the
+ * eyes glance about on their own. The dots carry no cursor or depth effects.
  */
 
 const ASPECT = EYES_ASPECT;
@@ -18,15 +18,12 @@ in vec4 aData;   // u, v, depth, lum
 in float aRnd;
 uniform vec2 uRes;
 uniform vec4 uRect;     // x, y, w, h in css px
-uniform float uDpr, uTime, uAssemble, uHole, uRelR, uFade;
-uniform vec2 uMouse, uLook, uRip;
-uniform float uRipAge;
+uniform float uDpr, uTime, uAssemble, uFade;
 out float vA;
 float h(float n){return fract(sin(n*91.345)*43758.5453);}
 void main(){
-  float depth = aData.z, lum = aData.w;
+  float lum = aData.w;
   vec2 target = uRect.xy + aData.xy * uRect.zw;
-  target += vec2(uLook.x * depth * uRect.z * 0.045, uLook.y * depth * uRect.w * 0.03);
   // assemble from a scattered cloud
   float a = h(aRnd) * 6.2831;
   float far = 160.0 + h(aRnd + 3.0) * 520.0;
@@ -35,20 +32,8 @@ void main(){
   p = p * p * (3.0 - 2.0 * p);
   vec2 pos = mix(start, target, p);
   pos += vec2(sin(uTime * 0.9 + aRnd * 40.0), cos(uTime * 0.8 + aRnd * 30.0)) * 0.7 * p;
-  // hole around the cursor
-  vec2 dv = pos - uMouse;
-  float d = length(dv) + 0.001;
-  float r = uHole * (1.0 + 0.1 * sin(atan(dv.y, dv.x) * 5.0 + uTime * 7.0));
-  if (d < r) pos += dv / d * (r - d) * 1.15;
-  // click ripple
-  if (uRipAge < 2.2) {
-    vec2 rv = pos - uRip; float rd = length(rv) + 0.001;
-    float w = sin(rd * 0.05 - uRipAge * 13.0) * exp(-uRipAge * 2.4) * exp(-rd * 0.0035) * 16.0;
-    pos += rv / rd * w;
-  }
-  float boost = smoothstep(uRelR, 0.0, d);
-  vA = (0.28 + 0.72 * lum) * (1.0 + boost * 0.9) * smoothstep(0.0, 0.4, p) * uFade;
-  gl_PointSize = (1.0 + lum * 1.1 + boost * 1.3) * uDpr;
+  vA = (0.28 + 0.72 * lum) * smoothstep(0.0, 0.4, p) * uFade;
+  gl_PointSize = (1.0 + lum * 1.1) * uDpr;
   gl_Position = vec4(pos.x / uRes.x * 2.0 - 1.0, 1.0 - pos.y / uRes.y * 2.0, 0.0, 1.0);
 }`;
 
@@ -173,7 +158,7 @@ export function HeroPortrait() {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
         const U = (k: string) => gl.getUniformLocation(prog, k);
-        const u = {res: U('uRes'), rect: U('uRect'), dpr: U('uDpr'), time: U('uTime'), asm: U('uAssemble'), fade: U('uFade'), hole: U('uHole'), relR: U('uRelR'), mouse: U('uMouse'), look: U('uLook'), rip: U('uRip'), ripAge: U('uRipAge')};
+        const u = {res: U('uRes'), rect: U('uRect'), dpr: U('uDpr'), time: U('uTime'), asm: U('uAssemble'), fade: U('uFade')};
 
         let W = 1;
         let H = 1;
@@ -234,13 +219,9 @@ export function HeroPortrait() {
         // interaction state
         const mouse = {x: -9999, y: -9999, hover: false};
         const look = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0};
-        let holeR = 0;
-        let holeV = 0;
-        const rip = {x: 0, y: 0, t0: -10};
         let last = 0;
         let s = reduced ? 1 : 0; // 0: dots only, 1: sticker only
         let lastMove = -1e9;
-        let backT0 = -10;
         let glClear = false;
 
         const drawSticker = (t: number) => {
@@ -249,13 +230,11 @@ export function HeroPortrait() {
           sctx.setTransform(1, 0, 0, 1, 0, 0);
           sctx.clearRect(0, 0, bw, bh);
           if (s < 0.003) return;
-          const bt = t - backT0;
-          const back = bt < 1.8 ? Math.min(1, Math.sin((Math.PI * bt) / 1.8) * 1.6) : 0;
           const k = 0.94 + 0.06 * s;
           sctx.translate(bw / 2, bh);
           sctx.scale(k, k);
           sctx.translate(-bw / 2, -bh);
-          figure.draw(sctx, bw, bh, {s, yaw: look.x, pitch: Math.max(-1, Math.min(1, -look.y)), back, t});
+          figure.draw(sctx, bw, bh, {s, yaw: look.x, pitch: Math.max(-1, Math.min(1, -look.y)), back: 0, t});
           sctx.globalAlpha = 1;
         };
 
@@ -275,11 +254,6 @@ export function HeroPortrait() {
             look.tx = Math.sin((now / 1000) * 0.9) * 0.7;
             look.ty = Math.sin((now / 1000) * 0.6) * 0.35;
           }
-          // spring for the hole: gentle push while hovering, big rip on click, wobble on release
-          const target = mouse.hover ? 30 : 0;
-          holeV += (target - holeR) * 90 * dt;
-          holeV *= Math.pow(0.012, dt);
-          holeR = Math.max(0, holeR + holeV * dt);
           // damped spring instead of a flat ease: the head accelerates, settles with a hint of overshoot, and keeps momentum
           const k = 420;
           const c = 30;
@@ -300,12 +274,6 @@ export function HeroPortrait() {
           gl.uniform1f(u.dpr, dpr);
           gl.uniform1f(u.time, reduced ? 0 : now / 1000);
           gl.uniform1f(u.asm, asm);
-          gl.uniform1f(u.hole, holeR);
-          gl.uniform1f(u.relR, mouse.hover ? 230 : 0.001);
-          gl.uniform2f(u.mouse, mouse.x, mouse.y);
-          gl.uniform2f(u.look, look.x, look.y);
-          gl.uniform2f(u.rip, rip.x, rip.y);
-          gl.uniform1f(u.ripAge, (now / 1000) - rip.t0);
           gl.drawArrays(gl.POINTS, 0, n);
         };
 
@@ -335,18 +303,9 @@ export function HeroPortrait() {
           look.tx = 0;
           look.ty = 0;
         };
-        const onDown = (e: PointerEvent) => {
-          onMove(e);
-          holeV += 1100;
-          backT0 = performance.now() / 1000;
-          rip.x = mouse.x;
-          rip.y = mouse.y;
-          rip.t0 = performance.now() / 1000;
-        };
         if (!reduced) {
           root.addEventListener('pointermove', onMove);
           root.addEventListener('pointerleave', onLeave);
-          root.addEventListener('pointerdown', onDown);
         }
 
         const io = new IntersectionObserver(([en]) => {
@@ -365,7 +324,6 @@ export function HeroPortrait() {
           cancelAnimationFrame(raf);
           root.removeEventListener('pointermove', onMove);
           root.removeEventListener('pointerleave', onLeave);
-          root.removeEventListener('pointerdown', onDown);
         };
       })
       .catch(() => setFallback(true));
@@ -387,17 +345,19 @@ export function HeroPortrait() {
   }, [reduced]);
 
   return (
-    <section ref={sectionRef} id="me" aria-labelledby="portrait-title" className="relative z-10 bg-ink" style={{height: '215svh', marginTop: '-70svh'}}>
+    <section ref={sectionRef} id="me" aria-labelledby="portrait-title" className="relative z-10 bg-ink" style={{height: '174svh', marginTop: '-70svh'}}>
       <div ref={rootRef} className="group sticky top-0 h-screen-s min-h-[34rem] overflow-hidden select-none">
       <h2 id="portrait-title" className="sr-only">
         Karan Aggarwal
       </h2>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[15%] text-center group-data-[wide=true]:inset-x-auto group-data-[wide=true]:top-1/2 group-data-[wide=true]:left-[6vw] group-data-[wide=true]:-translate-y-1/2 group-data-[wide=true]:text-left">
-        <p className="leading-[0.9] tracking-[-0.02em] whitespace-nowrap text-paper uppercase" style={{fontFamily: "'Bodoni Moda', 'Didot', serif", fontWeight: 800, fontSize: 'var(--name-fs, clamp(1.25rem, 6.8vw, 17rem))'}}>
+        <p className="leading-[0.9] tracking-[-0.02em] whitespace-nowrap text-paper uppercase" style={{fontFamily: "'Bodoni Moda', 'Didot', serif", fontWeight: 800, fontVariationSettings: "'opsz' 18", fontSize:'var(--name-fs, clamp(1.25rem, 6.8vw, 17rem))'}}>
           <span className="group-data-[wide=true]:block">{portrait.first}</span>{' '}
           <span className="group-data-[wide=true]:block">{portrait.last}</span>
         </p>
       </div>
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background:radial-gradient(55%_60%_at_78%_62%,rgb(242_178_107/0.11),transparent_70%)]" />
 
       {fallback ? (
         <img src={asset('sticker/puppet.webp')} alt="" className="absolute bottom-14 left-1/2 h-[72%] max-w-none -translate-x-1/2" />
@@ -416,7 +376,7 @@ export function HeroPortrait() {
         </p>
         <p className="text-right max-sm:hidden">{portrait.role}</p>
       </div>
-      <p className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-label text-paper/45 uppercase max-md:hidden">{portrait.hint}</p>
+      <p className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-label text-paper/70 uppercase max-md:hidden">{portrait.hint}</p>
       </div>
     </section>
   );

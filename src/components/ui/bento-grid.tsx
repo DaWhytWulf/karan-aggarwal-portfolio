@@ -32,7 +32,7 @@ export const BentoGridItem = ({
   delay?: number;
 }) => (
   <div data-reveal={reveal} style={{'--d': `${delay}ms`} as CSSProperties} className={className}>
-    <TiltCard className="group/bento flex flex-col justify-between overflow-hidden rounded-[20px] bg-ink-2 p-5 ring-1 ring-white/10 hover:bg-[#111a2b] hover:ring-white/25 md:p-6">
+    <TiltCard className="group/bento flex flex-col justify-between overflow-hidden rounded-[20px] bg-ink-2 p-5 ring-1 ring-white/10 transition-shadow duration-500 hover:bg-[#111a2b] hover:shadow-[0_26px_60px_-30px_rgb(242_178_107/0.35)] hover:ring-amber/35 md:p-6">
       {/* Accent hairline that draws across the top edge on hover. */}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover/bento:scale-x-100" />
       {img && (
