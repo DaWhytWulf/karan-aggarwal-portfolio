@@ -315,7 +315,7 @@ export const clients = {
     ['IDFC First Bank', 'IDFC.jpg'], ['Cult.fit', 'Cultfit.jpg'], ['Hyfit', 'HYFIT.jpg'], ['Epigamia', 'Epigamia.jpg'],
     ['Apollo 24|7', 'Apollo 24-7.jpg'], ['Royal Enfield', 'Royal Enfield.jpg'], ['Ola Electric', 'Ola Electric.jpg'], ['Firefox', 'Firefox.jpg'],
     ['ShareChat', 'Sharechat.jpg'], ['Adidas', 'Adidas.jpg'], ['Woodland', 'Woodland.jpg'], ['Bain & Company', 'bain & company.jpg'],
-    ['HCL', 'HCL2.jpg'], ['Archies', 'Archies.png'], ['Hallmark', 'Hallmark.jpg'], ['The Great Indian Gin', 'GIG.jpg'],
+    ['HCL', 'HCL2.jpg'], ['Archies', 'Archies.png'], ['Hallmark', 'Hallmark.svg'], ['The Great Indian Gin', 'GIG.jpg'],
     ['Disco Panda', 'DP.jpg'], ['Jinwoo Soju', 'Jinwoo.jpg'], ['YORU', 'Yoru.jpg'], ['Indobevs', 'Indobevs.jpg'],
   ].map(([name, file]) => ({name, src: `Client Logo/${file}`})),
 };
