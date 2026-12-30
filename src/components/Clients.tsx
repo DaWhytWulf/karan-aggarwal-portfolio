@@ -79,10 +79,10 @@ export function Clients() {
               }}
               onPointerMove={tilt}
               onPointerLeave={untilt}
-              className="will-change-transform"
+              className="group/tile will-change-transform"
               style={{transformStyle: 'preserve-3d'}}
             >
-              <div className="group/tile relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[16px] bg-paper p-4 transition-transform duration-300 ease-out">
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[16px] bg-paper p-4 transition-transform duration-300 ease-out">
                 <img src={asset(l.src)} alt={l.name} loading="lazy" decoding="async" draggable={false} className="max-h-full max-w-full object-contain mix-blend-multiply transition-[filter,opacity] duration-300 [@media(hover:hover)]:opacity-75 [@media(hover:hover)]:grayscale group-hover/tile:!opacity-100 group-hover/tile:!grayscale-0" />
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 [background:radial-gradient(circle_at_var(--gx,50%)_var(--gy,50%),rgb(255_255_255/0.55),transparent_55%)] [li:hover_&]:opacity-100" />
               </div>
