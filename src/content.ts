@@ -311,11 +311,11 @@ export const clients = {
   eyebrow: 'Clients',
   heading: 'Brands I have worked with.',
   logos: [
-    ['Razorpay', 'Razorpay.jpg'], ['Hopr by Rapido', 'Hopr.jpg'], ['Noice', 'Noice.jpg'], ['Times Now', 'TimesNow.jpg'],
+    ['Razorpay', 'Razorpay.png'], ['Hopr by Rapido', 'Hopr.jpg'], ['Noice', 'Noice.jpg'], ['Times Now', 'TimesNow.jpg'],
     ['IDFC First Bank', 'IDFC.jpg'], ['Cult.fit', 'Cultfit.jpg'], ['Hyfit', 'HYFIT.jpg'], ['Epigamia', 'Epigamia.jpg'],
     ['Apollo 24|7', 'Apollo 24-7.jpg'], ['Royal Enfield', 'Royal Enfield.jpg'], ['Ola Electric', 'Ola Electric.jpg'], ['Firefox', 'Firefox.jpg'],
     ['ShareChat', 'Sharechat.jpg'], ['Adidas', 'Adidas.jpg'], ['Woodland', 'Woodland.jpg'], ['Bain & Company', 'bain & company.jpg'],
-    ['HCL', 'HCL2.jpg'], ['Archies', 'Archies.jpg'], ['Hallmark', 'Hallmark.jpg'], ['The Great Indian Gin', 'GIG.jpg'],
+    ['HCL', 'HCL2.jpg'], ['Archies', 'Archies.png'], ['Hallmark', 'Hallmark.jpg'], ['The Great Indian Gin', 'GIG.jpg'],
     ['Disco Panda', 'DP.jpg'], ['Jinwoo Soju', 'Jinwoo.jpg'], ['YORU', 'Yoru.jpg'], ['Indobevs', 'Indobevs.jpg'],
   ].map(([name, file]) => ({name, src: `Client Logo/${file}`})),
 };
